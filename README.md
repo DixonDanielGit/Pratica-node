@@ -103,3 +103,24 @@ Node/
    ```bash
    node --env-file=.env --watch index.js
    ```
+
+### 7. Conexión con Frontend y Seguridad CORS
+
+* **¿Qué es CORS (*Cross-Origin Resource Sharing*)?:** Es un mecanismo de seguridad de los navegadores web que bloquea peticiones provenientes de un origen (dominio o puerto) diferente al del servidor.
+* **Instalación:**
+
+  ```bash
+  npm install cors
+  ```
+
+* **Implementación en Express:** Configuración del middleware `cors` en `index.js` (`app.use(cors())`) para habilitar la comunicación segura entre la API y clientes web externos (HTML/JS, React, Next.js).
+* **Nota de producción:** En entornos reales se debe restringir el acceso indicando explícitamente el dominio autorizado mediante `cors({ origin: "https://mi-frontend.com" })`.
+
+
+### 📦 Dependencias instaladas desde cero
+
+Si se crea el proyecto desde cero sin `package.json`, estos fueron los paquetes instalados:
+
+```bash
+npm install express jsonwebtoken cors
+```

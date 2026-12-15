@@ -7,7 +7,7 @@ import { errorHandler } from "./src/middleware/error.middleware.js";
 const app = express();
 const port = process.env.PORT || 3000;
 
-// 1. Middleware obligatorio para leer datos JSON enviados por POST
+app.use(cors()); // Permite que el navegador se conecte sin bloqueos
 app.use(express.json());
 
 app.use("/users", usersRoutes);
