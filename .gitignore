@@ -1,0 +1,17 @@
+# Dependencias (se reinstalan con npm install)
+node_modules/
+
+# Variables de entorno (claves y contraseñas secretas)
+.env
+.env.local
+.env.*.local
+
+# Configuración personal del editor y sistema operativo
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Archivos de logs y caché
+npm-debug.log*
+*.log
+.npm
