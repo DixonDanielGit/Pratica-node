@@ -44,6 +44,17 @@ export const allUsers = async () => {
     return usersDB;
 };
 
+export const startSession = async (userData) => {
+    await esperarDB(5000);
+    const user = usersDB.find((u) => u.name == userData.name && u.email == userData.email);
+
+    if (!user) {
+        return user;
+    }
+
+    return { "id": user.id, "name": user.name, "role": user.role };
+};
+
 
 export const saveUser = async (userData) => {
     await esperarDB(5000); // Simula 5 segundo de consulta a la BD
@@ -66,7 +77,7 @@ export const updateUser = async (id, userData) => {
 
     const user = usersDB[id];
 
-    if(!user){
+    if (!user) {
         return user;
     }
 

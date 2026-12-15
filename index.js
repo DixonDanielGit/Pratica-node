@@ -1,6 +1,8 @@
 import express from "express";
 
 import usersRoutes from "./src/routes/users.routes.js";
+import { errorHandler } from "./src/middleware/error.middleware.js";
+
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -9,6 +11,9 @@ const port = process.env.PORT || 3000;
 app.use(express.json());
 
 app.use("/users", usersRoutes);
+
+// Red de seguridad global (siempre debajo de las rutas)
+app.use(errorHandler);
 
 app.listen(port, () => {
   console.log("example " + port);

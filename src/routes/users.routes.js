@@ -1,13 +1,23 @@
 import { Router } from "express";
 
-import { getUsers,save,update,deletes } from "../controllers/users.controller.js";
+import {
+  getUsers,
+  save,
+  update,
+  deletes,
+  authUser,
+} from "../controllers/users.controller.js";
+
+import { verificationAccess } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
-router.get("/",getUsers);
-router.post("/", save);
-router.put("/:id", update);
-router.delete("/:id", deletes);
+router.post("/auth", authUser);
+router.get("/", verificationAccess, getUsers);
+router.post("/", verificationAccess, save);
+router.put("/:id", verificationAccess, update);
+router.delete("/:id", verificationAccess, deletes);
+
 
 
 export default router;
