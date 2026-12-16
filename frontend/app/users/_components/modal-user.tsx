@@ -31,32 +31,49 @@ interface ModalUserProps {
 
 export default function ModalUser({ user, onSuccess }: ModalUserProps) {
     const [open, setOpen] = useState(false); // Controla si el modal está abierto o cerrado
+    const [loading, setLoading] = useState(false);
+    const [error,  setError] = useState("");
     const isEditing = Boolean(user);
 
     const onSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        const payload = Object.fromEntries(formData);
-        const token = localStorage.getItem("token");
+        
+        try {
+            setLoading(true);
+            const formData = new FormData(event.currentTarget);
+            const payload = Object.fromEntries(formData);
+            const token = localStorage.getItem("token");
 
-        // Cambia URL y método automáticamente según si estás editando o creando
-        const url = isEditing
-            ? `http://localhost:3000/users/${user?.id}`
-            : "http://localhost:3000/users";
-        const method = isEditing ? "PUT" : "POST";
+            // Cambia URL y método automáticamente según si estás editando o creando
+            const url = isEditing
+                ? `http://localhost:3000/users/${user?.id}`
+                : "http://localhost:3000/users";
+            const method = isEditing ? "PUT" : "POST";
 
-        const res = await fetch(url, {
-            method,
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify(payload),
-        });
+            const res = await fetch(url, {
+                method,
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify(payload),
+            });
 
-        if (res.ok) {
-            setOpen(false); // Cierra el modal automáticamente al guardar
-            onSuccess?.(); // Avisa a la tabla que recargue los datos
+            console.log(res)
+
+            if (res.ok) {
+                setOpen(false); // Cierra el modal automáticamente al guardar
+                onSuccess?.(); // Avisa a la tabla que recargue los datos
+            }
+
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("Error de conexión con el servidor");
+            }
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -66,7 +83,7 @@ export default function ModalUser({ user, onSuccess }: ModalUserProps) {
             {isEditing ? (
                 <DialogTrigger
                     render={
-                        <Button className="mr-1" size="xs" variant="outline">
+                        <Button className="mr-1"  variant="outline">
                             <Pencil className="size-3.5" />
                         </Button>
                     }
@@ -128,8 +145,14 @@ export default function ModalUser({ user, onSuccess }: ModalUserProps) {
 
                     <DialogFooter>
                         <DialogClose render={<Button variant="outline">Cancelar</Button>} />
-                        <Button type="submit">
-                            {isEditing ? "Guardar cambios" : "Crear usuario"}
+                        <Button type="submit" disabled={loading}>
+                            {loading
+                                ? isEditing
+                                    ? "Guardando..."
+                                    : "Creando..."
+                                : isEditing
+                                    ? "Guardar cambios"
+                                    : "Crear usuario"}
                         </Button>
                     </DialogFooter>
                 </form>

@@ -10,11 +10,12 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { UserX, AlertCircle } from "lucide-react";
+
 import ModalUser from "@/app/users/_components/modal-user";
+import ButtonConfirm from "@/app/users/_components/button-delete-user";
 
 interface User {
     id: number;
@@ -24,6 +25,8 @@ interface User {
     state: boolean;
     createdAt: string;
 }
+
+
 
 export default function UsersPage() {
     const [users, setUsers] = useState<User[]>([]);
@@ -66,6 +69,33 @@ export default function UsersPage() {
 
     const handleReload = () => {
         setReloadKey((prev) => prev + 1);
+    };
+
+
+    const handleDeleteClient = async (id: number) => {
+        try {
+            const token = localStorage.getItem("token");
+
+            const result = await fetch(`http://localhost:3000/users/${id}`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+
+            if (!result.ok) {
+                // Imprime el status y el mensaje real del servidor para ver qué falló
+                const errorData = await result.text();
+                console.error(`Error ${result.status}:`, errorData);
+                return;
+            }
+
+            console.log("Eliminado el " + id);
+            setUsers((prev) => prev.filter((user) => user.id !== id));
+        } catch (error) {
+            console.error("Error de red o CORS:", error);
+        }
     };
 
     if (error) {
@@ -130,9 +160,9 @@ export default function UsersPage() {
                                 <TableCell>
                                     <ModalUser user={user} onSuccess={handleReload} />
 
-                                    <Button size="xs" variant="outline">
+                                    <ButtonConfirm onConfirm={() => handleDeleteClient(user.id - 1)}>
                                         <UserX className="size-3.5" />
-                                    </Button>
+                                    </ButtonConfirm>
                                 </TableCell>
                             </TableRow>
                         ))

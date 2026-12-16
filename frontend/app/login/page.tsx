@@ -46,7 +46,7 @@ export default function FormEvent() {
             }
 
             localStorage.setItem("token", data.token);
-            router.push("/users");
+            router.replace("/users");
         } catch (err: unknown) {
             if (err instanceof Error) {
                 setError(err.message);
