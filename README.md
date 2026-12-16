@@ -1,126 +1,152 @@
-# 🚀 Práctica de API REST con Node.js y Express
+# 📘 Bitácora de Aprendizaje: Desarrollo Full-Stack (Node.js, Express & Next.js)
 
-Este repositorio documenta mi progreso aprendiendo desarrollo backend moderno con **Node.js** y **Express**, pasando desde un servidor básico en un solo archivo hasta una arquitectura profesional por capas con autenticación JWT y manejo global de errores.
+Este repositorio es mi guía personal de estudio y práctica. Aquí documento paso a paso lo que voy aprendiendo e implementando en desarrollo web moderno: desde levantar un servidor básico en **Node.js y Express** con arquitectura por capas y JWT, hasta construir vistas tipadas e interactivas con **Next.js, TypeScript y Tailwind CSS**.
 
 ---
 
-## 🛠️ Tecnologías utilizadas
+## 🛠️ Stack que estoy practicando
+
+### Backend
 
 * **Node.js** (ES Modules `"type": "module"` y soporte nativo de `--env-file` y `--watch`)
-* **Express.js** (Enrutamiento, middlewares y manejo de peticiones REST)
+* **Express.js** (Enrutamiento, middlewares, CORS y manejo de peticiones REST)
 * **JSON Web Token (`jsonwebtoken`)** (Autenticación *stateless* con firma simétrica)
-* **Bruno** (Cliente HTTP para pruebas de endpoints y envío de Bearer Tokens)
-* **Git & GitHub** (Control de versiones y protección de archivos sensibles con `.gitignore`)
+* **Bruno** (Cliente HTTP para probar endpoints y enviar Bearer Tokens)
+
+### Frontend
+
+* **Next.js (App Router)** (Enrutamiento por carpetas, Server y Client Components)
+* **React & TypeScript** (Tipado de interfaces, estados y eventos de formularios)
+* **Tailwind CSS** (Estilos utilitarios y diseño responsivo)
+
+### Herramientas
+
+* **Git & GitHub** (Control de versiones en monorepo y protección con `.gitignore`)
 
 ---
 
-## 📂 Arquitectura del Proyecto
+## 📂 Organización de mis prácticas
 
-El código está organizado siguiendo el principio de separación de responsabilidades por capas:
+Separé el repositorio en dos carpetas independientes para practicar cómo conviven un servidor y un cliente en un mismo proyecto:
 
 ```text
 Node/
-├── src/
-│   ├── controllers/
-│   │   └── users.controller.js   # Lógica HTTP, validaciones y respuestas JSON
-│   ├── middlewares/
-│   │   ├── auth.middleware.js    # Verificación de tokens JWT (next())
-│   │   └── error.middleware.js   # Manejador global de errores (err, req, res, next)
-│   ├── models/
-│   │   └── users.model.js        # Capa de acceso a datos (simulación asíncrona de BD)
-│   └── routes/
-│       └── users.routes.js       # Definición de endpoints con express.Router()
-├── .env                          # Variables de entorno privadas (ignorado en Git)
-├── .gitignore                    # Exclusión de node_modules y archivos sensibles
-├── index.js                      # Punto de entrada y configuración principal del servidor
-└── package.json                  # Dependencias y configuración del proyecto
+├── backend/                          # Prácticas de API REST con Node.js y Express
+│   ├── src/
+│   │   ├── controllers/
+│   │   │   └── users.controller.js   # Lógica HTTP, validaciones y respuestas JSON
+│   │   ├── middlewares/
+│   │   │   ├── auth.middleware.js    # Verificación de tokens JWT (next())
+│   │   │   └── error.middleware.js   # Manejador global de errores (err, req, res, next)
+│   │   ├── models/
+│   │   │   └── users.model.js        # Capa de acceso a datos (simulación asíncrona)
+│   │   └── routes/
+│   │       └── users.routes.js       # Definición de endpoints con express.Router()
+│   ├── .env                          # Variables de entorno privadas (ignorado en Git)
+│   ├── index.js                      # Punto de entrada del servidor
+│   └── package.json                  # Dependencias del backend
+├── frontend/                         # Prácticas de interfaz con Next.js + TypeScript
+│   ├── app/
+│   │   ├── login/
+│   │   │   └── page.tsx              # Práctica de envío POST y guardado de token
+│   │   ├── users/
+│   │   │   └── page.tsx              # Práctica de consumo GET protegido con JWT
+│   │   ├── layout.tsx                # Plantilla base
+│   │   └── page.tsx                  # Vista inicial
+│   ├── .env.local                    # URL de la API (ignorado en Git)
+│   └── package.json                  # Dependencias del frontend
+├── .gitignore                        # Exclusión de node_modules y archivos .env*
+└── README.md                         # Esta guía de aprendizaje
 ```
 
 ---
 
-## 📚 Lo que aprendí e implementé paso a paso
+## 📚 Lo que he aprendido hasta ahora
 
-### 1. Fundamentos de Express y Ciclo HTTP
+### Parte 1: Backend con Node.js y Express
 
-* Configuración de servidor con ES Modules (`import / export`) y puerto seguro (`process.env.PORT || 3000`).
-* Uso del middleware `express.json()` para interpretar cuerpos de peticiones en formato JSON (`req.body`).
-* Lectura de parámetros dinámicos en la URL (`req.params`) y parámetros de consulta (`req.query`).
-* Uso correcto de códigos de estado HTTP (`200`, `201`, `400`, `401`, `403`, `404`, `500`).
+#### 1. Fundamentos de Express y Ciclo HTTP
 
-### 2. Arquitectura Modular y Separación de Capas
+* Configurar un servidor con ES Modules (`import / export`) y puerto dinámico (`process.env.PORT || 3000`).
+* Usar `express.json()` para leer cuerpos de peticiones en formato JSON (`req.body`).
+* Capturar parámetros dinámicos en la URL (`req.params`) y parámetros de consulta (`req.query`).
+* Responder con los códigos de estado HTTP adecuados (`200`, `201`, `400`, `401`, `403`, `404`, `500`).
 
-* **Rutas (`express.Router`):** Separación de los endpoints fuera del archivo principal (`index.js`) para mantener el código escalable.
-* **Controladores (`controllers/`):** Extracción de la lógica de negocio y validación de entradas fuera de las rutas.
-* **Modelos (`models/`):** Aislamiento de la manipulación de datos respecto a la capa HTTP (`req` / `res`), preparando el terreno para conectar una base de datos real (PostgreSQL/MySQL).
+#### 2. Arquitectura por Capas
 
-### 3. Programación Asíncrona y Event Loop
+* **Rutas (`express.Router`):** Separar los endpoints fuera de `index.js` para mantener orden.
+* **Controladores (`controllers/`):** Aislar las validaciones y respuestas HTTP de la definición de rutas.
+* **Modelos (`models/`):** Separar la manipulación de datos de la lógica HTTP para facilitar conectar una base de datos real en el futuro.
 
-* Comprensión del modelo no bloqueante de Node.js: uso de `async / await` y Promesas para liberar el hilo principal durante operaciones de consulta simuladas.
+#### 3. Asincronía y Event Loop
 
-### 4. Seguridad y Autenticación con JWT
+* Aplicar `async / await` y Promesas para manejar operaciones sin bloquear el hilo principal de Node.js.
 
-* Generación de claves criptográficas seguras con el módulo nativo `crypto` de Node.js almacenadas en `.env`.
-* Creación de endpoint de autenticación (`POST /users/auth`) que firma tokens con `jwt.sign()` incluyendo datos de sesión (`id`, `name`, `role`) y tiempo de expiración (`expiresIn`).
-* Implementación de middleware guardián (`verificationAccess`) que intercepta el header `Authorization: Bearer <token>`, valida la firma con `jwt.verify()`, adjunta el usuario a `req.user` y cede el paso con `next()`.
+#### 4. Autenticación con JWT
 
-### 5. Manejo Global de Errores
+* Generar claves secretas con el módulo nativo `crypto` y guardarlas en `.env`.
+* Firmar tokens con `jwt.sign()` en `POST /users/auth` incluyendo datos del usuario (`id`, `name`, `role`) y expiración (`expiresIn`).
+* Crear un middleware guardián (`verificationAccess`) que lee el header `Authorization: Bearer <token>`, valida el token con `jwt.verify()`, guarda los datos en `req.user` y deja pasar la petición con `next()`.
 
-* Protección de funciones asíncronas en los controladores mediante bloques `try / catch` delegando fallos con `next(error)`.
-* Creación de un middleware centralizado de 4 parámetros `(err, req, res, next)` al final de `index.js` para capturar errores inesperados y devolver respuestas JSON consistentes.
+#### 5. Manejo Global de Errores
 
-### 6. Buenas Prácticas con Git y GitHub
+* Envolver la lógica asíncrona en bloques `try / catch` delegando fallos mediante `next(error)`.
+* Implementar un middleware centralizado de 4 parámetros `(err, req, res, next)` al final de `index.js` para devolver errores en JSON consistente.
 
-* Configuración de `.gitignore` para evitar subir `node_modules/` y credenciales privadas (`.env`).
-* Reconstrucción de dependencias mediante `npm install` a partir de `package.json` y `package-lock.json`.
+#### 6. CORS (Comunicación con el Navegador)
+
+* Instalar y habilitar `cors` (`app.use(cors())`) para permitir que aplicaciones en otro puerto (como Next.js en el `3001`) puedan hacer peticiones `fetch` sin ser bloqueadas por el navegador.
 
 ---
 
-## ⚙️ Cómo ejecutar este proyecto en local
+### Parte 2: Frontend con Next.js y TypeScript
 
-1. **Clonar el repositorio:**
+#### 7. App Router y Componentes de Cliente
 
-   ```bash
-   git clone <URL_DE_TU_REPOSITORIO>
-   cd <NOMBRE_DE_LA_CARPETA>
-   ```
+* Entender que cada carpeta dentro de `app/` con un archivo `page.tsx` crea una ruta pública automática.
+* Distinguir entre **Server Components** (por defecto) y **Client Components** (`"use client"` al inicio del archivo), obligatorios cuando uso hooks (`useState`, `useEffect`), eventos de formulario o `localStorage`.
 
-2. **Instalar dependencias:**
+#### 8. Consumo de API (`GET` y `POST`) con TypeScript
 
-   ```bash
-   npm install
-   ```
+* Definir interfaces (`interface User`) para tipar las respuestas del backend y aprovechar el autocompletado.
+* **Consultas `GET` protegidas:** Leer el token de `localStorage` y enviarlo en la cabecera `Authorization: Bearer <token>` dentro de `useEffect`.
+* **Envío de formularios `POST`:** Capturar inputs con `FormData`, convertirlos con `Object.fromEntries()`, serializarlos con `JSON.stringify()` y enviarlos con `"Content-Type": "application/json"`, usando el tipado vigente de React (`SubmitEvent<HTMLFormElement>`).
 
-3. **Configurar variables de entorno:**
-   Crea un archivo `.env` en la raíz del proyecto con las siguientes variables:
+#### 9. Estados de UI, Errores y Navegación
 
-   ```env
-   PORT=3000
-   JWT_SECRET=tu_clave_secreta_aqui
-   ```
+* Manejar estados de carga (`loading`) y validar `!res.ok` en `fetch` para capturar mensajes de error del backend y mostrarlos en pantalla sin romper la vista.
+* Guardar el token recibido tras hacer login con `localStorage.setItem("token", data.token)`.
+* Navegar entre páginas mediante código usando `useRouter` de `next/navigation` (`router.push("/users")`).
 
-4. **Iniciar el servidor en modo desarrollo:**
+---
 
-   ```bash
-   node --env-file=.env --watch index.js
-   ```
+## 🎯 Próximas tareas por practicar
 
-### 7. Conexión con Frontend y Seguridad CORS
+* [ ] **Instalar y configurar `shadcn/ui` en el frontend:** Ejecutar `npx shadcn@latest init` dentro de `frontend/` y agregar componentes base (`button`, `input`, `checkbox`, `card`).
+* [ ] **Construir un To-Do List:** Practicar manejo de estado local (`useState`), renderizado de listas, marcado de tareas completadas y eliminación usando componentes de `shadcn/ui`.
+* [ ] **Cerrar sesión y protección de vistas:** Agregar un botón para borrar el token (`localStorage.removeItem("token")`) y redirigir automáticamente a `/login` si el token falta o expira.
+* [ ] **Conectar el To-Do al Backend (CRUD completo):** Crear rutas `GET`, `POST`, `PUT` y `DELETE` en Express para persistir las tareas desde Next.js.
+* [ ] **Conectar una base de datos real:** Reemplazar los datos simulados en `models/` por PostgreSQL o MySQL.
 
-* **¿Qué es CORS (*Cross-Origin Resource Sharing*)?:** Es un mecanismo de seguridad de los navegadores web que bloquea peticiones provenientes de un origen (dominio o puerto) diferente al del servidor.
-* **Instalación:**
+---
 
-  ```bash
-  npm install cors
-  ```
+## ⚙️ Comandos rápidos para levantar mi entorno local
 
-* **Implementación en Express:** Configuración del middleware `cors` en `index.js` (`app.use(cors())`) para habilitar la comunicación segura entre la API y clientes web externos (HTML/JS, React, Next.js).
-* **Nota de producción:** En entornos reales se debe restringir el acceso indicando explícitamente el dominio autorizado mediante `cors({ origin: "https://mi-frontend.com" })`.
-
-
-### 📦 Dependencias instaladas desde cero
-
-Si se crea el proyecto desde cero sin `package.json`, estos fueron los paquetes instalados:
+**Terminal 1 — Backend (Puerto 3000):**
 
 ```bash
-npm install express jsonwebtoken cors
+cd backend
+node --env-file=.env --watch index.js
 ```
+
+**Terminal 2 — Frontend (Puerto 3001):**
+
+```bash
+cd frontend
+npm run dev
+```
+
+### Paquetes instalados desde cero
+
+* **Backend:** `npm install express jsonwebtoken cors`
+* **Frontend:** `npx create-next-app@latest frontend`
