@@ -1,6 +1,20 @@
 "use client";
-import {useState, SubmitEvent } from "react";
+import { useState, SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
+
+
 
 
 export default function FormEvent() {
@@ -31,7 +45,6 @@ export default function FormEvent() {
                 throw new Error(data.error || "Error al obtener los usuarios");
             }
 
-            alert("listo.")
             localStorage.setItem("token", data.token);
             router.push("/users");
         } catch (err: unknown) {
@@ -45,35 +58,59 @@ export default function FormEvent() {
         }
     }
 
-    if (loading) return <p className="p-8">Enviando datos...</p>;
-
 
     return (
-        <div className="mb-6">
-            <form onSubmit={onSubmit} className="flex gap-2">
-                <input
-                    type="text"
-                    name="name"
-                    placeholder="Nombre del usuario"
-                    className="border p-2 rounded"
-                />
+        <main className="min-h-screen flex items-center justify-center p-4 bg-muted/40">
+            <Card className="w-full max-w-md">
+                <CardHeader>
+                    <CardTitle className="text-2xl">Iniciar Sesión</CardTitle>
+                    <CardDescription>
+                        Ingresa tus credenciales para acceder a la lista de usuarios.
+                    </CardDescription>
+                </CardHeader>
 
-                <input
-                    type="text"
-                    name="email"
-                    placeholder="Correo del usuario"
-                    className="border p-2 rounded"
-                />
-                <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
-                    Submit
-                </button>
-            </form>
+                <CardContent>
+                    <form onSubmit={onSubmit} className="space-y-4">
+                        {/* Campo 1: Label vinculado al Input mediante htmlFor e id */}
+                        <div className="space-y-2">
+                            <Label htmlFor="name">Nombre</Label>
+                            <Input
+                                id="name"
+                                name="name"
+                                type="text"
+                                placeholder="Carlos Mendoza"
+                                required
+                            />
+                        </div>
 
-            {error && (
-                <div className="mt-3 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-                    <strong>Algo falló en el envío:</strong> {error}
-                </div>
-            )}
-        </div>
+                        {/* Campo 2 */}
+                        <div className="space-y-2">
+                            <Label htmlFor="email">Correo electrónico</Label>
+                            <Input
+                                id="email"
+                                name="email"
+                                type="email"
+                                placeholder="correo@ejemplo.com"
+                                required
+                            />
+                        </div>
+
+                        {/* Alerta destructiva de shadcn si Express devuelve error */}
+                        {error && (
+                            <Alert variant="destructive">
+                                <AlertTitle>Error de autenticación</AlertTitle>
+                                <AlertDescription>{error}</AlertDescription>
+                            </Alert>
+                        )}
+
+                        {/* Botón de ancho completo (w-full) */}
+                        <Button type="submit" className="w-full" disabled={loading}>
+                            {loading ? "Verificando..." : "Entrar"}
+                        </Button>
+                    </form>
+                </CardContent>
+
+            </Card>
+        </main>
     );
 }
