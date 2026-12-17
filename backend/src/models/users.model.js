@@ -75,7 +75,9 @@ export const saveUser = async (userData) => {
 export const updateUser = async (id, userData) => {
     await esperarDB(5000); // Simula 5 segundo de consulta a la BD
 
-    const user = usersDB[id];
+    const index = usersDB.findIndex((u) => u.id == id);
+
+    const user = usersDB[index];
 
     if (!user) {
         return user;

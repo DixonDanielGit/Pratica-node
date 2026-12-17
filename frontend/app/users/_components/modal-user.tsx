@@ -15,6 +15,8 @@ import {
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Alert,AlertTitle,AlertDescription } from "@/components/ui/alert";
+
 import { Pencil, UserPlus } from "lucide-react";
 
 interface User {
@@ -25,6 +27,7 @@ interface User {
 }
 
 interface ModalUserProps {
+    id?: number;
     user?: User; // Si viene definido = Modo Editar | Si es undefined = Modo Agregar
     onSuccess?: () => void;
 }
@@ -65,6 +68,7 @@ export default function ModalUser({ user, onSuccess }: ModalUserProps) {
                 setOpen(false); // Cierra el modal automáticamente al guardar
                 onSuccess?.(); // Avisa a la tabla que recargue los datos
             }
+
 
         } catch (err: unknown) {
             if (err instanceof Error) {
@@ -112,6 +116,13 @@ export default function ModalUser({ user, onSuccess }: ModalUserProps) {
                                 : "Completa los datos para registrar un nuevo usuario."}
                         </DialogDescription>
                     </DialogHeader>
+
+                    {error && (
+                        <Alert variant="destructive">
+                            <AlertTitle>Error del servidor</AlertTitle>
+                            <AlertDescription>{error}</AlertDescription>
+                        </Alert>
+                    )}
 
                     <FieldGroup className="my-4">
                         <Field>

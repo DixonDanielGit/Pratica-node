@@ -75,7 +75,6 @@ export default function UsersPage() {
     const handleDeleteClient = async (id: number) => {
         try {
             const token = localStorage.getItem("token");
-
             const result = await fetch(`http://localhost:3000/users/${id}`, {
                 method: "DELETE",
                 headers: {
@@ -140,9 +139,9 @@ export default function UsersPage() {
                             </TableRow>
                         ))
                     ) : (
-                        users.map((user) => (
-                            <TableRow key={user.id}>
-                                <TableCell>{user.id}</TableCell>
+                        users.map((user,index) => (
+                            <TableRow key={index}>
+                                <TableCell>{index + 1}</TableCell>
                                 <TableCell>{user.name}</TableCell>
                                 <TableCell>{user.email}</TableCell>
                                 <TableCell>{user.role}</TableCell>
@@ -160,7 +159,7 @@ export default function UsersPage() {
                                 <TableCell>
                                     <ModalUser user={user} onSuccess={handleReload} />
 
-                                    <ButtonConfirm onConfirm={() => handleDeleteClient(user.id - 1)}>
+                                    <ButtonConfirm onConfirm={() => handleDeleteClient(index)}>
                                         <UserX className="size-3.5" />
                                     </ButtonConfirm>
                                 </TableCell>
