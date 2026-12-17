@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {useEffect, useState } from "react";
 import {
     Table,
     TableBody,
@@ -12,7 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { UserX, AlertCircle } from "lucide-react";
+import { UserX, UserCheck, AlertCircle } from "lucide-react";
 
 import ModalUser from "@/app/users/_components/modal-user";
 import ButtonConfirm from "@/app/users/_components/button-delete-user";
@@ -72,10 +72,10 @@ export default function UsersPage() {
     };
 
 
-    const handleDeleteClient = async (id: number) => {
+    const handleDeleteClient = async (id: number, state: boolean) => {
         try {
             const token = localStorage.getItem("token");
-            const result = await fetch(`http://localhost:3000/users/${id}`, {
+            const result = await fetch(`http://localhost:3000/users/${id}/${state}`, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json",
@@ -91,7 +91,11 @@ export default function UsersPage() {
             }
 
             console.log("Eliminado el " + id);
-            setUsers((prev) => prev.filter((user) => user.id !== id));
+            setUsers((prev) => prev.map((user) =>
+                user.id === id ? { ...user, state: false } : user
+            ));
+
+            handleReload();
         } catch (error) {
             console.error("Error de red o CORS:", error);
         }
@@ -140,7 +144,7 @@ export default function UsersPage() {
                         ))
                     ) : (
                         users.map((user,index) => (
-                            <TableRow key={index}>
+                            <TableRow key={user.id}>
                                 <TableCell>{index + 1}</TableCell>
                                 <TableCell>{user.name}</TableCell>
                                 <TableCell>{user.email}</TableCell>
@@ -157,10 +161,10 @@ export default function UsersPage() {
                                     </Badge>
                                 </TableCell>
                                 <TableCell>
-                                    <ModalUser user={user} onSuccess={handleReload} />
+                                    {user.state ? <ModalUser user={user} onSuccess={handleReload} /> : ""}
 
-                                    <ButtonConfirm onConfirm={() => handleDeleteClient(index)}>
-                                        <UserX className="size-3.5" />
+                                    <ButtonConfirm title={"¿Desea " + (user.state ? "desactivar" : "activar") + " el usuario?"} text={"Puedes cambiar el estado de esta cuenta nuevamente en cualquier momento."} onConfirm={() => handleDeleteClient(user.id,user.state)}>
+                                        {user.state ? <UserX className="size-3.5" /> : <UserCheck className="size-3.5" />}
                                     </ButtonConfirm>
                                 </TableCell>
                             </TableRow>

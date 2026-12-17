@@ -16,7 +16,7 @@ router.post("/auth", authUser);
 router.get("/", getUsers);
 router.post("/", verificationAccess, save);
 router.put("/:id", verificationAccess, update);
-router.delete("/:id", verificationAccess, deletes);
+router.delete("/:id/:state", verificationAccess, deletes);
 
 
 

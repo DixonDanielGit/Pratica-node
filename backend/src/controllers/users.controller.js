@@ -98,6 +98,7 @@ export const update = async (req, res,next) => {
 export const deletes = async (req, res, next) => {
   try {
     const id = parseInt(req.params.id);
+    const state = req.params.state;
 
     if (!id) {
       return res.status(404).json({ error: "El id debe ser un numero" });
@@ -107,7 +108,7 @@ export const deletes = async (req, res, next) => {
       return res.status(404).json({ error: "Usuario no encontrado" });
     }
 
-    const user = await deleteUser(id);
+    const user = await deleteUser(id,state);
 
     res.status(200).json(user);
   } catch (error) {

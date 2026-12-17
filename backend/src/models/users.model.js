@@ -1,98 +1,46 @@
-// Función auxiliar para simular que la base de datos tarda 1 segundo en responder
-const esperarDB = (ms = 1000) =>
-    new Promise((resolve) => setTimeout(resolve, ms));
+import db from "../../db.js";
 
-// Datos simulando una tabla real de PostgreSQL
-export let usersDB = [
-    {
-        id: 1,
-        name: "Carlos Mendoza",
-        email: "carlos@ejemplo.com",
-        role: "admin",
-        state: true,
-        createdAt: "2026-01-15T10:30:00Z",
-    },
-    {
-        id: 2,
-        name: "Juan Pérez",
-        email: "juan@ejemplo.com",
-        role: "user",
-        state: false,
-        createdAt: "2026-02-20T14:15:00Z",
-    },
-    {
-        id: 3,
-        name: "Pedro Gómez",
-        email: "pedro@ejemplo.com",
-        role: "user",
-        state: true,
-        createdAt: "2026-03-10T09:00:00Z",
-    },
-    {
-        id: 4,
-        name: "María Rodríguez",
-        email: "maria@ejemplo.com",
-        role: "editor",
-        state: true,
-        createdAt: "2026-04-05T16:45:00Z",
-    },
-];
+const stmtList = db.prepare(
+    'SELECT id, name, email, role, state, createdAt FROM users ORDER BY id'
+);
+
+const stmtUserAndEmail = db.prepare(
+    'SELECT id, name, role, state FROM users WHERE name = ? AND email = ? '
+);
+const stmtCrear = db.prepare(
+    'INSERT INTO users (name, email, role, state) VALUES (?, ?, ?, ?)'
+);
+const stmtActualizar = db.prepare(
+    'UPDATE users SET name = ?, email = ?, role = ? WHERE id = ?'
+);
+const stmtEliminar = db.prepare('UPDATE users SET state = ? WHERE id = ?');
+
+
 
 // Ejemplo de consulta simulada asíncrona (suelta el hilo con await)
-export const allUsers = async () => {
-    await esperarDB(5000); // Simula 5 segundo de consulta a la BD
-    return usersDB;
+export const allUsers = () => {
+    return stmtList.all();
 };
 
-export const startSession = async (userData) => {
-    await esperarDB(5000);
-    const user = usersDB.find((u) => u.name == userData.name && u.email == userData.email);
-
-    if (!user) {
-        return user;
-    }
-
-    return { "id": user.id, "name": user.name, "role": user.role };
+export const startSession =  (userData) => {
+    return stmtUserAndEmail.get(userData.name, userData.email);
 };
 
 
-export const saveUser = async (userData) => {
-    await esperarDB(5000); // Simula 5 segundo de consulta a la BD
-
-    const newUser = {
-        id: parseInt(usersDB.length) + 1,
-        name: userData.name,
-        email: userData.email,
-        role: userData.role,
-        state: true,
-        createdAt: new Date().toISOString(),
-    };
-
-    usersDB.push(newUser);
-    return newUser;
+export const saveUser =  (userData) => {
+    const info = stmtCrear.run(userData.name, userData.email, userData.role, 1);
+    return info.lastInsertRowid;
 }
 
-export const updateUser = async (id, userData) => {
-    await esperarDB(5000); // Simula 5 segundo de consulta a la BD
+export const updateUser = (id, userData) => {
 
-    const index = usersDB.findIndex((u) => u.id == id);
-
-    const user = usersDB[index];
-
-    if (!user) {
-        return user;
-    }
-
-    user.name = userData.name;
-    user.email = userData.email;
-    user.role = userData.role;
-
-    return user;
+    const info = stmtActualizar.run(userData.name, userData.email, userData.role, Number(id));
+    return info.changes > 0 ? id : null;
 }
 
-export const deleteUser = async (id) => {
-    await esperarDB(5000); // Simula 5 segundo de consulta a la BD
-
-    usersDB.splice(id, 1);
-    return true;
+export const deleteUser = (id,state) => {
+    const isActive = state === 1 || state === "1" || state === true || state === "true";
+    const changeState = isActive ? 0 : 1;
+    const info = stmtEliminar.run(changeState, Number(id));
+    return info.changes > 0 ? id : null;
 }
